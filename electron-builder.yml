@@ -1,0 +1,37 @@
+appId: cn.nuist.reportstudio
+productName: 实验报告工作台
+copyright: Copyright © 2026 NUIST Report Studio
+directories:
+  output: release
+  buildResources: build
+electronDist: node_modules/electron/dist
+files:
+  - dist/**/*
+  - dist-electron/**/*
+  - electron/bootstrap.cjs
+  - electron/preload.cjs
+  - package.json
+win:
+  icon: build/icon.ico
+  signExecutable: false
+  target:
+    - target: portable
+      arch:
+        - x64
+    - target: nsis
+      arch:
+        - x64
+portable:
+  artifactName: 实验报告工作台-${version}-便携版.exe
+nsis:
+  artifactName: 实验报告工作台-${version}-安装包.exe
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 实验报告工作台
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  deleteAppDataOnUninstall: false
