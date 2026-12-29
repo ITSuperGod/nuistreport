@@ -4,7 +4,8 @@ import { call, selectFiles, type Batch, type BrowserState, type Settings, type S
 
 type WorkflowForm = { id?: string; name: string; description: string; outline: string; rules: string; examples: { id: string; title: string; content: string }[] };
 
-const DEFAULT_UPDATE_FEED = "https://raw.githubusercontent.com/ITSuperGod/nuistreport/main/updates/latest.json";
+const DEFAULT_UPDATE_FEED = "https://api.github.com/repos/ITSuperGod/nuistreport/contents/updates/latest.json?ref=main";
+const DEFAULT_UPDATE_FEED_FALLBACK = "https://raw.githubusercontent.com/ITSuperGod/nuistreport/main/updates/latest.json";
 const cleanError = (e: unknown) => String(e instanceof Error ? e.message : e).replace(/^Error invoking remote method '[^']+':\s*/i, "").replace(/^Error:\s*/, "");
 const initialSettings: Settings = { provider: "OpenAI 兼容接口", base_url: "https://api.openai.com/v1", model: "", temperature: 0.3, api_key: "", output_dir: "", output_dir_custom: false, default_output_dir: "", update_feed: "", update_auto_check: true };
 const fmtSize = (n: number) => n < 1024 ? n + " B" : n < 1024 * 1024 ? (n / 1024).toFixed(1) + " KB" : (n / 1024 / 1024).toFixed(1) + " MB";
@@ -693,7 +694,7 @@ export default function App() {
                 <input value={updateFeedInput} onChange={e => setUpdateFeedInput(e.target.value)} placeholder={DEFAULT_UPDATE_FEED}/>
               </div>
             </div>
-            <p className="step-help update-feed-help">默认更新源：<code>{DEFAULT_UPDATE_FEED}</code>；当前生效：<code>{updateState?.feedUrl || DEFAULT_UPDATE_FEED}</code>。更新源必须使用 HTTPS（本机测试允许 localhost），清单和每个文件都会做 SHA-256 校验。</p>
+            <p className="step-help update-feed-help">默认更新源：<code>{DEFAULT_UPDATE_FEED}</code>（GitHub API Raw 内容接口，失败或限流时自动尝试备用地址 <code>{DEFAULT_UPDATE_FEED_FALLBACK}</code>）；当前生效：<code>{updateState?.feedUrl || DEFAULT_UPDATE_FEED}</code>。更新源必须使用 HTTPS（本机测试允许 localhost），清单和每个文件都会做 SHA-256 校验。</p>
             {updateNote && <div className="update-note">{updateNote}</div>}
             {updateState?.error && !updateNote && <div className="update-note error">{updateState.error}</div>}
             <div className="update-settings-actions">

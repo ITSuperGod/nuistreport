@@ -278634,8 +278634,12 @@ var import_promises = __toESM(require("node:fs/promises"));
 var import_node_fs = __toESM(require("node:fs"));
 var import_node_path = __toESM(require("node:path"));
 var import_node_crypto = __toESM(require("node:crypto"));
-var UPDATE_REPO_URL = "https://github.com/ITSuperGod/nuistreport";
-var DEFAULT_UPDATE_FEED = "https://raw.githubusercontent.com/ITSuperGod/nuistreport/main/updates/latest.json";
+var UPDATE_REPO = "ITSuperGod/nuistreport";
+var UPDATE_BRANCH = "main";
+var UPDATE_REPO_URL = "https://github.com/" + UPDATE_REPO;
+var DEFAULT_UPDATE_FEED = "https://api.github.com/repos/" + UPDATE_REPO + "/contents/updates/latest.json?ref=" + UPDATE_BRANCH;
+var DEFAULT_UPDATE_FEED_FALLBACK = "https://raw.githubusercontent.com/" + UPDATE_REPO + "/" + UPDATE_BRANCH + "/updates/latest.json";
+var GITHUB_API_HOST = "api.github.com";
 var UPDATE_FORMAT = "nuist-report-hot-update";
 var UPDATE_SCHEMA = 1;
 var MANAGED_PREFIXES = ["dist/", "dist-electron/"];
@@ -278899,7 +278903,14 @@ async function currentFeedConfig() {
     const url = validateFeedUrl(custom);
     return { urls: [url], autoCheck: cfg.autoCheck !== false, primary: url, custom: true };
   }
-  return { urls: [DEFAULT_UPDATE_FEED], autoCheck: cfg.autoCheck !== false, primary: DEFAULT_UPDATE_FEED, custom: false };
+  return { urls: [DEFAULT_UPDATE_FEED, DEFAULT_UPDATE_FEED_FALLBACK], autoCheck: cfg.autoCheck !== false, primary: DEFAULT_UPDATE_FEED, custom: false };
+}
+function acceptFor(source) {
+  try {
+    return new URL(source).hostname.toLowerCase() === GITHUB_API_HOST ? "application/vnd.github.raw" : "*/*";
+  } catch {
+    return "*/*";
+  }
 }
 async function fetchManifest(urls) {
   let lastError = null;
@@ -278908,7 +278919,7 @@ async function fetchManifest(urls) {
       const target = new URL(feedUrl);
       target.searchParams.set("_", String(Date.now()));
       const response = await fetch(target, {
-        headers: { "Cache-Control": "no-cache", "Accept": "application/json" },
+        headers: { "Cache-Control": "no-cache", "Accept": acceptFor(feedUrl) },
         signal: AbortSignal.timeout(2e4)
       });
       if (!response.ok) throw Error("\u66F4\u65B0\u6E90\u8FD4\u56DE HTTP " + response.status);
@@ -278935,7 +278946,7 @@ async function downloadVerified(file) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const response = await fetch(file.url, {
-        headers: { "Cache-Control": "no-cache" },
+        headers: { "Cache-Control": "no-cache", "Accept": acceptFor(file.url) },
         signal: AbortSignal.timeout(12e4)
       });
       if (!response.ok) throw Error("HTTP " + response.status);

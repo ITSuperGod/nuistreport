@@ -4,8 +4,13 @@ import fsSync from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 
-export const UPDATE_REPO_URL = "https://github.com/ITSuperGod/nuistreport";
-export const DEFAULT_UPDATE_FEED = "https://raw.githubusercontent.com/ITSuperGod/nuistreport/main/updates/latest.json";
+const UPDATE_REPO = "ITSuperGod/nuistreport";
+const UPDATE_BRANCH = "main";
+export const UPDATE_REPO_URL = "https://github.com/" + UPDATE_REPO;
+// 默认优先走 GitHub API 的 Raw 内容接口（国内网络通常可以访问），限流或失败时再尝试 raw.githubusercontent.com。
+export const DEFAULT_UPDATE_FEED = "https://api.github.com/repos/" + UPDATE_REPO + "/contents/updates/latest.json?ref=" + UPDATE_BRANCH;
+export const DEFAULT_UPDATE_FEED_FALLBACK = "https://raw.githubusercontent.com/" + UPDATE_REPO + "/" + UPDATE_BRANCH + "/updates/latest.json";
+const GITHUB_API_HOST = "api.github.com";
 
 const UPDATE_FORMAT = "nuist-report-hot-update";
 const UPDATE_SCHEMA = 1;
@@ -287,7 +292,12 @@ async function currentFeedConfig(): Promise<{ urls: string[]; autoCheck: boolean
     const url = validateFeedUrl(custom);
     return { urls: [url], autoCheck: cfg.autoCheck !== false, primary: url, custom: true };
   }
-  return { urls: [DEFAULT_UPDATE_FEED], autoCheck: cfg.autoCheck !== false, primary: DEFAULT_UPDATE_FEED, custom: false };
+  return { urls: [DEFAULT_UPDATE_FEED, DEFAULT_UPDATE_FEED_FALLBACK], autoCheck: cfg.autoCheck !== false, primary: DEFAULT_UPDATE_FEED, custom: false };
+}
+
+function acceptFor(source: string): string {
+  try { return new URL(source).hostname.toLowerCase() === GITHUB_API_HOST ? "application/vnd.github.raw" : "*/*"; }
+  catch { return "*/*"; }
 }
 
 async function fetchManifest(urls: string[]): Promise<{ manifest: UpdateManifest; feedUrl: string }> {
@@ -297,7 +307,7 @@ async function fetchManifest(urls: string[]): Promise<{ manifest: UpdateManifest
       const target = new URL(feedUrl);
       target.searchParams.set("_", String(Date.now()));
       const response = await fetch(target, {
-        headers: { "Cache-Control": "no-cache", "Accept": "application/json" },
+        headers: { "Cache-Control": "no-cache", "Accept": acceptFor(feedUrl) },
         signal: AbortSignal.timeout(20000)
       });
       if (!response.ok) throw Error("更新源返回 HTTP " + response.status);
@@ -321,7 +331,7 @@ async function downloadVerified(file: UpdateFile): Promise<Buffer> {
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const response = await fetch(file.url, {
-        headers: { "Cache-Control": "no-cache" },
+        headers: { "Cache-Control": "no-cache", "Accept": acceptFor(file.url) },
         signal: AbortSignal.timeout(120000)
       });
       if (!response.ok) throw Error("HTTP " + response.status);

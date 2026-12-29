@@ -47,7 +47,8 @@ npm run electron:installer  # 只生成安装包
 
 ## 从仓库自动更新与热更新
 
-- 默认更新源：`https://raw.githubusercontent.com/ITSuperGod/nuistreport/main/updates/latest.json`
+- 默认更新源（优先）：`https://api.github.com/repos/ITSuperGod/nuistreport/contents/updates/latest.json?ref=main`
+- 备用更新源：`https://raw.githubusercontent.com/ITSuperGod/nuistreport/main/updates/latest.json`（默认源失败或被 GitHub API 限流时自动尝试）
 - 更新仓库：`https://github.com/ITSuperGod/nuistreport`
 - 应用启动约 3 秒后自动检查一次，之后每 6 小时检查一次；发现新版本时在界面顶部横幅和侧边栏提示，并可在弹窗中查看版本说明与本次需要下载的改动文件列表。
 - 可在“模型设置 → 仓库更新与热更新”中关闭自动检查、填写自定义更新源（必须为 HTTPS，本机测试允许 `localhost`）或手动检查更新。

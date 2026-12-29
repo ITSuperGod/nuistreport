@@ -2,27 +2,27 @@
   "format": "nuist-report-hot-update",
   "schema": 1,
   "version": "0.2.0",
-  "published_at": "2026-12-29T05:47:34.074Z",
+  "published_at": "2026-12-29T05:54:54.242Z",
   "notes": "新增从 GitHub 仓库自动检查更新与按文件热更新：只下载有改动的文件，校验后重启生效；更新源和自动检查可在“模型设置”中管理。",
   "repository": "https://github.com/ITSuperGod/nuistreport",
   "files": [
     {
       "path": "dist-electron/main.cjs",
-      "sha256": "1769f5ef4da4be7268232c6602c6606d32ad0e9789e6f13c23ac660d1680e531",
-      "size": 12720806,
+      "sha256": "df38f35d40f55e097b12a2d55ddb1af6f32e4b9dcb45f9104d9c74e3d6ae357f",
+      "size": 12721305,
       "url": "files/0.2.0/dist-electron/main.cjs"
-    },
-    {
-      "path": "dist/assets/index-BJhy-1D5.js",
-      "sha256": "5ab9d38362264614b14840d8b9cb8f074780304ca3a4b66d8f4915f1d68c97ce",
-      "size": 233641,
-      "url": "files/0.2.0/dist/assets/index-BJhy-1D5.js"
     },
     {
       "path": "dist/assets/index-BgjU5P9O.css",
       "sha256": "a1f9c8dc8ec0a94516a7c0e5887b271188f6fc43b32fecb4ec5979b534ec180f",
       "size": 37007,
       "url": "files/0.2.0/dist/assets/index-BgjU5P9O.css"
+    },
+    {
+      "path": "dist/assets/index-PjS59Sz7.js",
+      "sha256": "5ce3bc7fafe34c7378b577f79a135176e04639cb3b448a6e8a37bb2b0a5caca7",
+      "size": 233846,
+      "url": "files/0.2.0/dist/assets/index-PjS59Sz7.js"
     },
     {
       "path": "dist/icon.ico",
@@ -32,7 +32,7 @@
     },
     {
       "path": "dist/index.html",
-      "sha256": "7ab39fa4d9e4a241ccd916f8f14c0dde51bb561c95b52404a8de5283fdbf4721",
+      "sha256": "30230e00ab217e4b16afc45a608c745354f1d39f1393e750c4325419cf496333",
       "size": 479,
       "url": "files/0.2.0/dist/index.html"
     },
